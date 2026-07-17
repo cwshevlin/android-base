@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup rules (Android 11 and lower). Customize what gets backed up.
+   https://developer.android.com/guide/topics/data/autobackup
+-->
+<full-backup-content>
+    <!-- Example: exclude the local Room cache from cloud backups.
+    <exclude domain="database" path="androidbase.db" />
+    -->
+</full-backup-content>

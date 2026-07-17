@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Data extraction rules (Android 12+): controls cloud backup and device-to-device transfer.
+   https://developer.android.com/guide/topics/data/autobackup#xml-syntax-android12
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- <exclude domain="database" path="androidbase.db" /> -->
+    </cloud-backup>
+    <device-transfer>
+        <!-- <exclude domain="database" path="androidbase.db" /> -->
+    </device-transfer>
+</data-extraction-rules>
