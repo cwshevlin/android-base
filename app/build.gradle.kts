@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -10,7 +9,11 @@ plugins {
 
 android {
     namespace = "studio.jellyontoast.androidbase"
-    compileSdk = 36
+    // Current AndroidX releases need compileSdk 37.1+. compileSdk only decides which APIs the
+    // code can call; runtime behavior follows targetSdk below.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "studio.jellyontoast.androidbase"
@@ -37,12 +40,10 @@ android {
         }
     }
 
+    // Kotlin's jvmTarget follows targetCompatibility (AGP built-in Kotlin).
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = "11"
     }
 
     buildFeatures {
@@ -76,7 +77,7 @@ dependencies {
     // Hilt (DI)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     // Room (persistence)
     implementation(libs.room.runtime)

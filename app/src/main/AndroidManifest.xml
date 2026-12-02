@@ -3,6 +3,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+        Auto Backup stays on for harmless app files, but the backup rules exclude the database,
+        SharedPreferences and DataStore so session tokens and cached user data never reach
+        Google Drive or a new phone. See res/xml/data_extraction_rules.xml.
+    -->
     <application
         android:name=".AndroidBaseApplication"
         android:allowBackup="true"

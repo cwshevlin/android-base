@@ -26,13 +26,20 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
-        val logging =
-            HttpLoggingInterceptor().apply {
-                level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
-            }
-        return OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .build()
+        val builder = OkHttpClient.Builder()
+        if (BuildConfig.DEBUG) {
+            // Debug builds log request lines and headers to logcat. Bodies are never logged
+            // because they carry sign-in codes and tokens. Credential headers are redacted.
+            val logging =
+                HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.HEADERS
+                    redactHeader("Authorization")
+                    redactHeader("Cookie")
+                    redactHeader("Set-Cookie")
+                }
+            builder.addInterceptor(logging)
+        }
+        return builder.build()
     }
 
     @Provides

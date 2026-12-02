@@ -8,25 +8,29 @@ architecture, and one working feature are already in place.
 
 | Area | Choice |
 |---|---|
-| Build | Gradle (Kotlin DSL) + version catalog (`gradle/libs.versions.toml`) |
+| Build | Gradle 9 (Kotlin DSL) + version catalog (`gradle/libs.versions.toml`), AGP 9 with built-in Kotlin |
 | Language | Kotlin |
 | UI | Jetpack Compose (Material 3) |
 | Architecture | MVVM (ViewModel + `StateFlow`) |
-| minSdk / target / compile | 24 / 36 / 36 |
+| minSdk / target / compile | 24 / 36 / 37.2 |
 | Persistence | Room (offline-first cache) |
 | Networking | Retrofit + OkHttp + kotlinx.serialization |
 | DI | Hilt |
 | Async | Coroutines + Flow |
 | Testing | JUnit4 + MockK + Turbine (unit) · Compose UI test (instrumented) |
-| Linting | ktlint |
+| Linting | ktlint + Android lint |
+| CI | GitHub Actions (`.github/workflows/ci.yml`): wrapper validation, lint, unit tests, debug build |
 
 ## Prerequisites
 
-- **Android Studio** (latest stable), or the command-line SDK + a JDK 17–21.
-- The template targets **compileSdk 36 (Android 16)**. Because it pins a conservative
-  Android Gradle Plugin (8.7.3), `gradle.properties` sets
-  `android.suppressUnsupportedCompileSdk=36`. When you bump AGP to a version that officially
-  supports SDK 36, delete that line.
+- **Android Studio** (latest stable), or the command-line SDK + JDK 17 or newer
+  (AGP 9.5 requires 17; CI uses 21).
+- **compileSdk 37.2** (needed by current AndroidX releases) with **targetSdk 36**. compileSdk
+  only decides which APIs you can call; targetSdk sets runtime behavior, so raise it on
+  purpose and test when you do.
+- AGP 9 compiles Kotlin itself ("built-in Kotlin"), so there is no `kotlin-android` plugin.
+  The Compose and serialization compiler plugins pin the Kotlin version. Kotlin stays on 2.4.x
+  until Hilt can read Kotlin 2.5 metadata.
 
 ## Quick start
 
@@ -47,6 +51,9 @@ loading / error / loaded states with list → detail navigation.
 
 ```
 gradle/libs.versions.toml     # single source of truth for dependency versions
+gradle/wrapper/               # Gradle wrapper, pinned by distributionSha256Sum
+.github/workflows/ci.yml      # wrapper validation + lint + tests + build on every PR
+.github/dependabot.yml        # weekly updates for Gradle deps and the pinned actions
 app/build.gradle.kts          # module config (SDK levels, plugins, dependencies)
 app/src/main/java/studio/jellyontoast/androidbase/
   AndroidBaseApplication.kt   # @HiltAndroidApp
@@ -93,6 +100,27 @@ app/src/androidTest/...       # Compose UI test
 4. Add an `@HiltViewModel` exposing a `StateFlow`, a stateless `Content` composable, and a
    route in `AppNavHost`.
 5. Write a unit test with a `mockk` repository (see `PostListViewModelTest`).
+
+## Security defaults
+
+- **Gradle wrapper**: `gradle-wrapper.properties` pins the distribution with
+  `distributionSha256Sum`, and CI runs `gradle/actions/wrapper-validation`. To upgrade, run
+  `./gradlew wrapper --gradle-version <v> --gradle-distribution-sha256-sum <sha>`, taking the
+  `-bin.zip` checksum from https://gradle.org/release-checksums/.
+- **Backups**: the backup rules (`res/xml/data_extraction_rules.xml`, `res/xml/backup_rules.xml`)
+  keep the Room database, SharedPreferences and DataStore out of Google Drive backups and
+  device-to-device transfers, so session tokens never leave the device. Store tokens in
+  DataStore (or `noBackupFilesDir`), not in a new folder the rules don't cover.
+- **HTTP logging**: debug builds log request lines and headers only, with `Authorization`,
+  `Cookie` and `Set-Cookie` redacted. Release builds don't add the logger at all. Don't raise
+  the level to `BODY`; bodies carry sign-in codes and tokens.
+- **Secrets**: `.gitignore` excludes keystores, `keystore.properties`, `*.p12`/`*.p8`/`*.pem`,
+  service-account JSON, `.env*` and Sentry CLI config. Signing keys and upload credentials go in
+  GitHub Actions secrets. `google-services.json` is *not* ignored: it identifies the Firebase
+  project and isn't secret. Restrict its API key to your package name and signing SHA-1s in
+  the Google Cloud console.
+- **CI**: the workflow runs with a read-only `GITHUB_TOKEN` and pins every third-party action to
+  a full commit SHA. Keep both when you add jobs.
 
 ## Renaming for a new project
 

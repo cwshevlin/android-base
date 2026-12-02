@@ -1,13 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-   Data extraction rules (Android 12+): controls cloud backup and device-to-device transfer.
-   https://developer.android.com/guide/topics/data/autobackup#xml-syntax-android12
+   Data extraction rules (Android 12+): control cloud backup and device-to-device transfer.
+   https://developer.android.com/identity/data/autobackup#xml-syntax-android12
+
+   Keep auth state and cached server data out of backups and device transfers:
+   - A restored session token lets a copied backup act as the user, and tokens encrypted
+     with an Android Keystore key can't be decrypted on another device anyway.
+   - The Room database is a cache of server data. The app refetches it after sign-in.
+   Keep both sections in sync: android:allowBackup="false" alone does NOT stop
+   device-to-device transfer for apps that target Android 12+.
+   To back up a harmless setting (theme, onboarding seen), give it its own file in a
+   folder that isn't excluded below.
+   Files in Context.noBackupFilesDir are never backed up or transferred.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- <exclude domain="database" path="androidbase.db" /> -->
+        <!-- Room databases (androidbase.db plus its -wal/-shm files) -->
+        <exclude domain="database" path="." />
+        <!-- SharedPreferences, including EncryptedSharedPreferences -->
+        <exclude domain="sharedpref" path="." />
+        <!-- Jetpack DataStore files (files/datastore/), where auth tokens will live -->
+        <exclude domain="file" path="datastore" />
     </cloud-backup>
     <device-transfer>
-        <!-- <exclude domain="database" path="androidbase.db" /> -->
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="datastore" />
     </device-transfer>
 </data-extraction-rules>
