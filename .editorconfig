@@ -16,6 +16,9 @@ max_line_length = 120
 # relax these two ktlint rules so the official Compose style doesn't fight the linter.
 ktlint_standard_function-naming = disabled
 ktlint_standard_no-wildcard-imports = disabled
+# Android Studio's formatter leaves class signatures as written, so don't let ktlint 1.x
+# force them onto one line (or split them) either.
+ktlint_standard_class-signature = disabled
 
 [*.{yml,yaml,toml}]
 indent_size = 2
