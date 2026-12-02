@@ -27,8 +27,26 @@ render.experimental.xml
 *.jks
 *.keystore
 
-# Google Services (e.g. APIs or Firebase)
-google-services.json
+# Firebase config (google-services.json) is committed on purpose: it identifies the
+# Firebase project and isn't a secret. Restrict its API key in the Google Cloud console
+# to this app's package name and signing-certificate SHA-1s.
+
+# Secrets and signing material. Never commit these; keep them in a password manager
+# and in GitHub Actions secrets.
+# Release signing passwords and key alias
+keystore.properties
+# Exported certificates and private keys
+*.p12
+*.p8
+*.pem
+# Google Play / Google Cloud service-account keys (upload automation)
+*service-account*.json
+# Local environment files (a checked-in .env.example is fine)
+.env*
+!.env.example
+# Sentry CLI auth (mapping-file upload token)
+sentry.properties
+.sentryclirc
 
 # Android Profiling
 *.hprof
